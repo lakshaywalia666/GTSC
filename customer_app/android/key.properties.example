@@ -1,0 +1,6 @@
+# Copy to key.properties and enter the company's signing details privately.
+# Store the keystore inside this project and keep an independent secure backup.
+storeFile=../../../.tools/signing/gtsc-upload.jks
+storePassword=REPLACE_PRIVATELY
+keyAlias=gtsc
+keyPassword=REPLACE_PRIVATELY

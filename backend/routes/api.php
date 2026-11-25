@@ -1,0 +1,82 @@
+<?php
+
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\MediaController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\OwnerAuthController;
+use App\Http\Controllers\OwnerController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\UpiController;
+use App\Http\Middleware\OwnerApi;
+use App\Services\StoreSettings;
+use App\Support\Demo;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    Route::get('/config', fn () => ['demo' => Demo::enabled(), 'email_otp_demo' => Demo::enabled() && ! StoreSettings::email()['live'], 'login_channel' => 'email', 'currency' => 'INR', 'payment_method' => 'manual_upi', 'payments_enabled' => Demo::enabled() || UpiController::ready(), 'shipping_enabled' => StoreSettings::delivery()['enabled']]);
+    Route::get('/media/{media}', [MediaController::class, 'show']);
+    Route::prefix('owner')->group(function () {
+        Route::get('/config', fn () => ['demo' => Demo::enabled()]);
+        Route::post('/login', [OwnerAuthController::class, 'login'])->middleware('throttle:10,1,owner-login');
+        Route::post('/verify', [OwnerAuthController::class, 'verify'])->middleware('throttle:20,1,owner-verify');
+        Route::post('/demo', [OwnerAuthController::class, 'demo'])->middleware('throttle:5,1,owner-demo');
+        Route::middleware(['auth:sanctum', OwnerApi::class])->group(function () {
+            Route::get('/me', fn (Request $r) => ['user' => $r->user()]);
+            Route::post('/logout', [OwnerAuthController::class, 'logout']);
+            Route::get('/dashboard', [OwnerController::class, 'dashboard']);
+            Route::get('/settings', [SettingsController::class, 'show']);
+            Route::post('/settings', [SettingsController::class, 'save'])->middleware('throttle:5,1,owner-settings');
+            Route::post('/media', [MediaController::class, 'upload'])->middleware('throttle:30,1,owner-media');
+            Route::get('/media/{media}', [MediaController::class, 'file']);
+            Route::get('/products', [OwnerController::class, 'products']);
+            Route::post('/products/{product?}', [OwnerController::class, 'product']);
+            Route::get('/categories', [OwnerController::class, 'categories']);
+            Route::post('/categories/{category?}', [OwnerController::class, 'category']);
+            Route::get('/coupons', [OwnerController::class, 'coupons']);
+            Route::post('/coupons/{coupon?}', [OwnerController::class, 'coupon']);
+            Route::get('/reports', [OwnerController::class, 'reports']);
+            Route::post('/reports/{report?}', [OwnerController::class, 'report']);
+            Route::get('/reports/{report}/preview', [OwnerController::class, 'preview']);
+            Route::post('/reports/{report}/issue', [OwnerController::class, 'issue']);
+            Route::post('/reports/{report}/status', [OwnerController::class, 'reportStatus']);
+            Route::get('/orders', [OwnerController::class, 'orders']);
+            Route::post('/orders/{order}/tracking', [OwnerController::class, 'tracking']);
+            Route::get('/payments', [UpiController::class, 'pending']);
+            Route::post('/payments/{payment}/review', [UpiController::class, 'review']);
+        });
+    });
+    Route::get('/products', [CatalogController::class, 'index']);
+    Route::get('/products/{slug}', [CatalogController::class, 'show']);
+    Route::post('/auth/otp', [AuthController::class, 'send'])->middleware('throttle:10,1,customer-otp');
+    Route::post('/auth/verify', [AuthController::class, 'verify'])->middleware('throttle:20,1,customer-verify');
+    Route::get('/reports/{number}/certificate', [ReportController::class, 'certificate'])->middleware('throttle:30,1,report-certificate');
+    Route::get('/reports/lookup', [ReportController::class, 'find'])->middleware('throttle:60,1,report-find');
+    Route::get('/reports/download', [ReportController::class, 'download'])->middleware('throttle:30,1,report-download');
+    Route::get('/reports/image', [ReportController::class, 'downloadImage'])->middleware('throttle:30,1,report-image');
+    Route::get('/reports/photo', [ReportController::class, 'photo'])->middleware('throttle:60,1,report-photo');
+    Route::get('/reports/{number}/pdf', [ReportController::class, 'pdf'])->middleware('throttle:30,1,report-pdf');
+    Route::get('/reports/{number}', [ReportController::class, 'lookup'])->middleware('throttle:60,1,report-lookup');
+    Route::post('/payments/webhook', [PaymentController::class, 'webhook']);
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::patch('/me', [AuthController::class, 'profile']);
+        Route::post('/auth/logout', [AuthController::class, 'logout']);
+        Route::get('/my/reports', [ReportController::class, 'index']);
+        Route::post('/my/reports', [ReportController::class, 'save'])->middleware('throttle:20,1,report-save');
+        Route::post('/my/report-claims', [ReportController::class, 'claim'])->middleware('throttle:5,1,report-claim');
+        Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:10,1,order-create');
+        Route::get('/orders/{number}', [OrderController::class, 'show']);
+        Route::get('/orders/{number}/upi', [UpiController::class, 'details']);
+        Route::post('/orders/{number}/upi-reference', [UpiController::class, 'submit'])->middleware('throttle:5,1,upi-reference');
+        Route::post('/orders/{number}/cancel', [OrderController::class, 'cancel']);
+        Route::post('/orders/{number}/requests', [OrderController::class, 'requestService']);
+        Route::post('/orders/{number}/pay', [PaymentController::class, 'create']);
+        Route::post('/orders/{number}/verify', [PaymentController::class, 'verify']);
+        Route::post('/orders/{number}/demo-payment', [PaymentController::class, 'demo']);
+    });
+});

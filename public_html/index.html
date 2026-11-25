@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Gemstone Report | GTSC GEMS</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+
+
+    <link rel="stylesheet" href="/report-checker.css?v=20261004">
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-inner">
+            <a class="brand" href="/" aria-label="GTSC GEMS home">
+                <span class="brand-mark"><i class="fas fa-gem" aria-hidden="true"></i></span>
+                <span><span class="brand-name">GTSC GEMS</span><span class="brand-sub">Gem Testing and Sales Center</span></span>
+            </a>
+            <div class="header-trust"><i class="fas fa-shield-alt" aria-hidden="true"></i> Official report verification</div>
+        </div>
+    </header>
+
+    <main class="page-shell">
+        <section class="hero" aria-labelledby="heroTitle">
+            <div class="hero-copy">
+                <div class="eyebrow">GTSC report register</div>
+                <h1 id="heroTitle">Verify your gemstone <em>report.</em></h1>
+                <p>Check a GTSC certificate number against our report register. See its current status, certificate details, and available digital copy.</p>
+                <ul class="hero-features">
+                    <li><i class="fas fa-check-circle" aria-hidden="true"></i> Current status</li>
+                    <li><i class="fas fa-gem" aria-hidden="true"></i> Gem details</li>
+                    <li><i class="fas fa-file-download" aria-hidden="true"></i> Digital report</li>
+                </ul>
+            </div>
+
+            <div class="search-container" id="searchContainer">
+                <div class="search-topline"><span class="search-icon"><i class="fas fa-search" aria-hidden="true"></i></span><span class="search-step">Certificate lookup</span></div>
+                <h2>Find your report</h2>
+                <p class="search-intro">Enter the report number exactly as it appears on your certificate.</p>
+                <label class="search-label" for="reportInput">Report number</label>
+                <div class="input-group">
+                    <input type="text" id="reportInput" placeholder="Enter report number" autocomplete="off" spellcheck="false" onkeypress="handleKeyPress(event)">
+                    <button id="verifyButton" onclick="fetchReport()"><i class="fas fa-shield-alt" aria-hidden="true"></i> Verify report</button>
+                </div>
+                <p class="search-footnote"><i class="fas fa-lock" aria-hidden="true"></i> Your lookup checks the current GTSC record.</p>
+                <div id="loader" role="status" aria-live="polite"><div class="spinner"></div><p class="verification-message">Checking the report record and status…</p><div class="verification-progress"></div></div>
+                <div id="errorMessage" role="alert"><div class="error-text"><i class="fas fa-exclamation-triangle" aria-hidden="true"></i> <span id="errorText">Report not found. Please check the number.</span></div><button class="retry-button" onclick="fetchReport()">Try again <i class="fas fa-arrow-right" aria-hidden="true"></i></button></div>
+            </div>
+        </section>
+
+        <section class="steps" aria-label="How report verification works">
+            <div class="step"><span class="step-number">01</span><div><strong>Enter the number</strong><span>Use the number printed on your report.</span></div></div>
+            <div class="step"><span class="step-number">02</span><div><strong>Check the register</strong><span>We look up the current report record.</span></div></div>
+            <div class="step"><span class="step-number">03</span><div><strong>Review the result</strong><span>See its status, details, and download options.</span></div></div>
+        </section>
+
+        <section class="result-section" id="resultSection" style="display:none" aria-labelledby="resultHeading">
+            <p class="section-kicker">Lookup result</p>
+            <h2 class="section-heading" id="resultHeading">Your report record</h2>
+            <div id="resultCard">
+                <div class="report-header">
+                    <div><p class="report-header-label">GTSC report register</p><h3>Report details</h3></div>
+                    <div class="status-badge" id="statusBadge"><i class="fas fa-check-circle" id="statusIcon" aria-hidden="true"></i> <span id="statusText">ACTIVE REPORT</span></div>
+                </div>
+                <div class="report-notice" id="reportNotice" role="alert"></div>
+                <div class="report-body">
+                    <div class="report-visual">
+                        <img id="resImage" src="" alt="Gemstone photograph" class="gem-photo">
+                        <div class="image-placeholder" id="imagePlaceholder"><i class="fas fa-gem" aria-hidden="true"></i><span>Gemstone image not available</span></div>
+                        <div class="action-buttons" id="downloadActions" style="display:none">
+                            <a id="resCertLink" href="#" style="display:none"></a>
+                            <button onclick="downloadImage()" class="btn-download"><i class="fas fa-image" aria-hidden="true"></i> <span id="downloadImageLabel">Download Report Image</span></button>
+                            <button onclick="downloadPDF()" class="btn-download btn-pdf"><i class="fas fa-file-pdf" aria-hidden="true"></i> Download Official PDF</button>
+                        </div>
+                    </div>
+                    <div class="data-grid">
+                        <div class="data-item"><div class="data-label">Report No.</div><div class="data-value" id="resNo">-</div></div>
+                        <div class="data-item"><div class="data-label">Report Date</div><div class="data-value" id="resDate">-</div></div>
+                        <div class="data-item"><div class="data-label">Weight</div><div class="data-value" id="resWeight">-</div></div>
+                        <div class="data-item"><div class="data-label">Species</div><div class="data-value" id="resSpecies">-</div></div>
+                        <div class="data-item"><div class="data-label">Variety</div><div class="data-value" id="resVariety">-</div></div>
+                        <div class="data-item"><div class="data-label">Shape & Cut</div><div class="data-value" id="resCut">-</div></div>
+                        <div class="data-item"><div class="data-label">Dimensions</div><div class="data-value" id="resDim">-</div></div>
+                        <div class="data-item"><div class="data-label">Color</div><div class="data-value" id="resColor">-</div></div>
+                        <div class="data-item"><div class="data-label">Transparency</div><div class="data-value" id="resClarity">-</div></div>
+                        <div class="data-item full-width"><div class="data-label">Gemmological Comments</div><div class="data-value" id="resComm">-</div></div>
+                    </div>
+                </div>
+                <p class="result-note">This page reflects the current status of the report in the GTSC register.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer"><div class="footer-inner"><div><div class="footer-brand">GTSC GEMS</div><p>Gem Testing and Sales Center</p></div><p>&copy; <script>document.write(new Date().getFullYear())</script> GTSC Shop. All rights reserved.</p></div></footer>
+
+    <script>
+        // --- CORE FUNCTIONALITY ---
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') fetchReport();
+        }
+
+        function downloadImage() {
+            const reportNo = document.getElementById('resNo').textContent;
+            const link = document.getElementById('resCertLink');
+            
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.href = link.href;
+            downloadAnchor.download = reportNo + '_Certificate.jpg';
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            document.body.removeChild(downloadAnchor);
+        }
+
+        function downloadPDF() {
+            const reportNo = document.getElementById('resNo').textContent;
+            const imgData = document.getElementById('resCertLink').href;
+            const image = new Image();
+            image.onload = function() {
+                const isA4 = image.naturalHeight > image.naturalWidth;
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({
+                    orientation: isA4 ? 'portrait' : 'landscape',
+                    unit: 'mm',
+                    format: isA4 ? 'a4' : [85.6, 53.98]
+                });
+                const imageType = imgData.startsWith('data:image/png') ? 'PNG' : 'JPEG';
+                doc.addImage(imgData, imageType, 0, 0,
+                    doc.internal.pageSize.getWidth(), doc.internal.pageSize.getHeight());
+                doc.save(reportNo + '_Report.pdf');
+            };
+            image.onerror = function() { alert('Unable to create PDF from this report image.'); };
+            image.src = imgData;
+        }
+
+        function showError(message) {
+            document.getElementById('errorText').textContent = message;
+            document.getElementById('errorMessage').style.display = 'block';
+        }
+
+        function setReportField(id, value) {
+            const element = document.getElementById(id);
+            const displayValue = typeof value === 'string' ? value.trim() : '';
+            element.textContent = displayValue;
+            element.closest('.data-item').style.display = displayValue ? '' : 'none';
+        }
+
+        function formatReportDate(value) {
+            if (!value) return '';
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+            return match ? match[3] + '.' + match[2] + '.' + match[1] : value;
+        }
+
+        let latestRequest = 0;
+        async function fetchReport() {
+            const inputNo = document.getElementById('reportInput').value.trim().toUpperCase();
+            if (!inputNo) { showError('Enter your report number to begin verification.'); document.getElementById('reportInput').focus(); return; }
+
+            const requestId = ++latestRequest;
+            const verifyButton = document.getElementById('verifyButton');
+            verifyButton.disabled = true;
+            document.getElementById('searchContainer').classList.add('is-verifying');
+
+            document.getElementById('resultCard').style.display = 'none';
+            document.getElementById('resultCard').classList.remove('is-ready');
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+            const unavailable = 'We could not verify this report right now. Please try again shortly.';
+
+            try {
+                const response = await fetch('/get_report.php?id=' + encodeURIComponent(inputNo), {cache: 'no-store'});
+                const res = await response.json();
+                if (requestId !== latestRequest) return;
+                if (response.ok && res.status === 'success' && res.data) {
+                    const data = res.data;
+                    setReportField('resNo', data.reportNo);
+                    setReportField('resDate', formatReportDate(data.reportDate));
+                    setReportField('resWeight', data.weight);
+                    setReportField('resSpecies', data.species);
+                    setReportField('resVariety', data.variety);
+                    setReportField('resCut', data.cut);
+                    setReportField('resDim', data.dimensions);
+                    setReportField('resColor', data.color);
+                    setReportField('resClarity', data.clarity);
+                    setReportField('resComm', data.microscopic);
+
+                    const status = data.reportStatus === 'active' ? 'active' :
+                        data.reportStatus === 'revoked' ? 'revoked' : 'unknown';
+                    const badge = document.getElementById('statusBadge');
+                    const notice = document.getElementById('reportNotice');
+                    badge.classList.toggle('revoked', status !== 'active');
+                    document.getElementById('statusIcon').className = status === 'active' ? 'fas fa-check-circle' : 'fas fa-exclamation-circle';
+                    document.getElementById('statusText').textContent = status === 'active'
+                        ? 'ACTIVE · VERIFIED RECORD' : status === 'revoked'
+                        ? 'REVOKED REPORT' : 'STATUS UNAVAILABLE';
+                    notice.textContent = status === 'revoked'
+                        ? 'This report has been revoked. Contact GTSC for details.'
+                        : status === 'unknown' ? 'This report status cannot be confirmed right now.' : '';
+                    notice.style.display = status === 'active' ? 'none' : 'block';
+
+                    if (data.gemImage) {
+                        document.getElementById('resImage').src = data.gemImage;
+                        document.getElementById('resImage').style.display = 'block';
+                        document.getElementById('imagePlaceholder').style.display = 'none';
+                    } else {
+                        document.getElementById('resImage').style.display = 'none';
+                        document.getElementById('imagePlaceholder').style.display = 'flex';
+                    }
+
+                    const actions = document.getElementById('downloadActions');
+                    if (status === 'active' && data.reportImage) {
+                        const imageUrl = data.reportImage;
+                        document.getElementById('resCertLink').href = imageUrl;
+                        document.getElementById('downloadImageLabel').textContent = 'Download Report Image';
+                        actions.style.display = 'flex';
+                        const preview = new Image();
+                        preview.onload = function() {
+                            if (document.getElementById('resCertLink').href === imageUrl) {
+                                document.getElementById('downloadImageLabel').textContent =
+                                    preview.naturalHeight > preview.naturalWidth
+                                        ? 'Download A4 Report Image' : 'Download Digital Card';
+                            }
+                        };
+                        preview.src = imageUrl;
+                    } else {
+                        document.getElementById('resCertLink').removeAttribute('href');
+                        actions.style.display = 'none';
+                    }
+                    document.getElementById('resultSection').style.display = 'block';
+                    document.getElementById('resultCard').style.display = 'block';
+                    document.getElementById('resultCard').classList.add('is-ready');
+                    setTimeout(() => {
+                        if (requestId === latestRequest) document.getElementById('resultSection').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+                    }, 150);
+                } else if (response.status === 404) {
+                    showError('No report found for that number. Please check it and try again.');
+                } else if (response.status === 400) {
+                    showError('Please enter a valid report number.');
+                } else {
+                    showError(unavailable);
+                }
+            } catch (error) {
+                if (requestId === latestRequest) showError(unavailable);
+            } finally {
+                if (requestId === latestRequest) {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('searchContainer').classList.remove('is-verifying');
+                    verifyButton.disabled = false;
+                }
+            }
+        }
+        
+        // Auto-check if URL has an ID parameter from the QR Code
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const id = urlParams.get('id');
+            if(id) {
+                document.getElementById('reportInput').value = id;
+                fetchReport();
+            }
+        };
+    </script>
+</body>
+</html>

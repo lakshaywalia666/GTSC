@@ -1,0 +1,10 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><style>
+@page{margin:38px}body{font-family:DejaVu Sans,sans-serif;font-size:11px;color:#153d35} .frame{border:1px solid #b19b72;padding:28px;min-height:930px}h1{font-size:30px;letter-spacing:4px;margin:0}h2{font-family:DejaVu Serif,serif;font-size:25px;font-weight:normal;margin:28px 0 12px}.small{font-size:9px;color:#69766b}.sample{background:#edf0e7;padding:10px;margin:18px 0;font-weight:bold;font-size:10px}.header{border-bottom:1px solid #dfe3d8;padding-bottom:18px}.metadata{margin:20px 0;width:100%}.metadata td{padding:8px 0;border-bottom:1px solid #e2e3da}.label{width:160px;color:#69766b;font-size:9px;text-transform:uppercase}.photo{width:180px;max-height:180px;object-fit:contain}.notes{line-height:1.7;word-wrap:break-word}.footer{margin-top:28px;border-top:1px solid #dfe3d8;padding-top:18px}.qr{width:95px;height:95px}
+</style></head><body><div class="frame"><div class="header"><h1>GTSC</h1><div class="small">GEM TESTING AND SALES CENTER</div></div>
+@if($report->is_sample)<div class="sample">DEMONSTRATION ONLY · SAMPLE DATA · NOT AN ISSUED LABORATORY CERTIFICATE</div>@elseif($report->status==='draft')<div class="sample">DRAFT · NOT ISSUED</div>@endif
+<h2>Gemological report</h2><p class="small">Report {{ $report->number }} · {{ $report->issued_at?->format('d.m.Y') }}</p>
+@if($photo)<p><img class="photo" src="{{ $photo }}" alt="Gemstone photograph"></p>@endif
+<table class="metadata">@foreach(['Species'=>$report->species,'Variety'=>$report->variety,'Weight'=>$report->weight,'Colour'=>$report->color,'Shape & cut'=>$report->cut,'Dimensions'=>$report->dimensions] as $label=>$value)<tr><td class="label">{{ $label }}</td><td>{{ $value }}</td></tr>@endforeach</table>
+<p class="small">COMMENTS</p><div class="notes">{{ $report->comments }}</div>
+<div class="footer"><table width="100%"><tr><td width="115"><img class="qr" src="{{ $qr }}" alt="Verification QR"></td><td class="small">Scan to verify current report status.<br>{{ $verifyUrl }}<br><br>Photographs are illustrative. Refer to the recorded measurements.</td></tr></table></div>
+</div></body></html>
